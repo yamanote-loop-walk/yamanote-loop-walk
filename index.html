@@ -261,6 +261,7 @@
       .dialog-card .grid2 button { border-radius: 9999px; padding: 12px; font-weight: 700; }
       .btn-cancel { border: 1px solid var(--border); background: transparent; color: var(--text); }
       .btn-goal { border: 0; background: var(--amber); font-weight: 900; color: var(--ink); }
+      .btn-reset { border: 0; background: #dc2626; font-weight: 900; color: #fff; }
       .btn-goal:disabled { opacity: .5; }
       .trivia-card { width: 100%; max-width: 24rem; overflow: hidden; border-radius: 16px; background: var(--surface); box-shadow: 0 25px 50px -12px rgba(0,0,0,.35); text-align: left; }
       .trivia-card img { height: 176px; width: 100%; object-fit: cover; display: block; }
@@ -538,6 +539,18 @@
         <div class="grid2">
           <button type="button" class="btn-cancel" id="goalCancelBtn">キャンセル</button>
           <button type="button" class="btn-goal" id="goalOkBtn">ゴールする</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- リセット確認ダイアログ -->
+    <div class="dialog-backdrop hidden" id="resetDialog" role="dialog" aria-modal="true" aria-label="リセット確認">
+      <div class="dialog-card">
+        <p style="font-size:20px;font-weight:900;margin:0">リセットしますか？</p>
+        <p class="small dim" style="margin-top:8px">現在の計測と記録を消去して、設定画面に戻ります。この操作は取り消せません。</p>
+        <div class="grid2">
+          <button type="button" class="btn-cancel" id="resetCancelBtn">キャンセル</button>
+          <button type="button" class="btn-reset" id="resetOkBtn">リセットする</button>
         </div>
       </div>
     </div>
@@ -1011,7 +1024,14 @@
     // 次フレームでもう一度先頭へ合わせる
     requestAnimationFrame(function () { try { window.scrollTo(0, 0); } catch (e2) {} });
   }
+  function openResetDialog() {
+    $("resetDialog").classList.remove("hidden");
+  }
+  function closeResetDialog() {
+    $("resetDialog").classList.add("hidden");
+  }
   function resetWalk() {
+    closeResetDialog();
     session = defaultSession();
     saveSession();
     writeTouchGuideHidden(false);
@@ -2735,9 +2755,12 @@
       } else moveTarget(1);
     });
     $("redrawBtn").addEventListener("click", onRedrawRoute);
-    $("resetBtn1").addEventListener("click", resetWalk);
-    $("resetBtn2").addEventListener("click", resetWalk);
-    $("againBtn").addEventListener("click", resetWalk);
+    $("resetBtn1").addEventListener("click", openResetDialog);
+    $("resetBtn2").addEventListener("click", openResetDialog);
+    $("againBtn").addEventListener("click", openResetDialog);
+    $("resetCancelBtn").addEventListener("click", closeResetDialog);
+    $("resetOkBtn").addEventListener("click", resetWalk);
+    $("resetDialog").addEventListener("click", function (ev) { if (ev.target === $("resetDialog")) closeResetDialog(); });
     $("goalCancelBtn").addEventListener("click", function () { $("goalDialog").classList.add("hidden"); });
     $("goalOkBtn").addEventListener("click", function () {
       flushTrack();
