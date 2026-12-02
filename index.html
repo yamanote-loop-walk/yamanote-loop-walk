@@ -52,7 +52,6 @@
       }
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
       button { font: inherit; cursor: pointer; }
-      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
       .hidden { display: none !important; }
 
       /* ===== Map panel (sticky top) ===== */
@@ -426,7 +425,7 @@
         <div class="walk-head">
           <div>
             <p class="cap-label">経過時間</p>
-            <p class="elapsed mono" id="elapsedText">00:00</p>
+            <p class="elapsed" id="elapsedText">00:00</p>
           </div>
           <p class="progress-text"><span id="progressCount"></span><br /><span class="dim" id="progressSub"></span></p>
         </div>
@@ -434,7 +433,7 @@
         <div class="walk-head" style="margin-top:12px">
           <div>
             <p class="cap-label">実歩行距離</p>
-            <p class="dist mono" id="distText">0 m</p>
+            <p class="dist" id="distText">0 m</p>
           </div>
           <p class="dist-detail" id="distDetail"></p>
         </div>
@@ -480,7 +479,7 @@
         <p class="goal-flag" aria-hidden="true">🏁</p>
         <h1 class="goal-title">ゴール！</h1>
         <p class="dim" id="goalSummary" style="margin-top:8px"></p>
-        <p class="goal-elapsed mono" id="goalElapsed">00:00</p>
+        <p class="goal-elapsed" id="goalElapsed">00:00</p>
         <p class="small" style="margin-top:12px">実歩行距離 <span id="goalDistance" style="font-size:18px;font-weight:900"></span> <span class="dim" id="goalDistanceDetail"></span></p>
         <button type="button" class="btn-save-result" id="saveResultBtn">リザルトを画像で保存</button>
         <p class="note-error hidden" id="resultSaveNote" style="text-align:center;font-weight:700"></p>
@@ -492,7 +491,7 @@
         <div class="stopped-card">
           <p style="font-size:20px;font-weight:900;margin:0">計測を強制停止しました</p>
           <p class="small dim" style="margin-top:8px" id="stoppedText"></p>
-          <p class="stopped-elapsed mono" id="stoppedElapsed">00:00</p>
+          <p class="stopped-elapsed" id="stoppedElapsed">00:00</p>
           <p class="small dim" style="margin-top:4px">記録時間は最後の操作時点までの経過です ・ 到着記録は下の駅リストに残っています</p>
           <p class="small" style="margin-top:8px">実歩行距離 <span id="stoppedDistance" style="font-weight:900"></span> <span class="dim" id="stoppedDistanceDetail"></span></p>
           <button type="button" class="btn-again" id="resetBtn2" style="margin-top:24px">設定に戻る</button>
@@ -535,7 +534,7 @@
       <div class="dialog-card">
         <p style="font-size:20px;font-weight:900;margin:0">1周が完了しました</p>
         <p class="small dim" style="margin-top:8px" id="goalDialogText"></p>
-        <p class="mono" style="margin-top:12px;font-size:30px;font-weight:900" id="goalDialogElapsed">00:00</p>
+        <p style="margin-top:12px;font-size:30px;font-weight:900" id="goalDialogElapsed">00:00</p>
         <div class="grid2">
           <button type="button" class="btn-cancel" id="goalCancelBtn">キャンセル</button>
           <button type="button" class="btn-goal" id="goalOkBtn">ゴールする</button>
@@ -817,8 +816,8 @@
     return sum;
   }
 
-  /* ---------- 12時間無操作の強制停止（サーバー側から移植） ---------- */
-  var FORCE_STOP_MS = 12 * 60 * 60 * 1000;
+  /* ---------- 24時間無操作の強制停止（サーバー側から移植） ---------- */
+  var FORCE_STOP_MS = 24 * 60 * 60 * 1000;
   function applyForceStop() {
     if (session.status !== "walking" || !session.startedAt) return;
     var lastMs = session.lastActivityAt ? new Date(session.lastActivityAt).getTime() : NaN;
@@ -2072,11 +2071,11 @@
       g.fillText(args.startName + "駅から" + args.directionLabel + "に1周", W / 2, 112);
       g.font = "17px sans-serif";
       g.fillText(args.dateLabel, W / 2, 146);
-      g.font = "900 88px monospace";
+      g.font = "800 88px sans-serif";
       g.fillText(args.elapsedLabel, W / 2, 226);
       g.font = "700 22px sans-serif";
       g.fillText("実歩行距離 " + args.distanceLabel, W / 2, 292);
-      g.font = "16px sans-serif";
+      g.font = "500 16px sans-serif";
       g.fillText(args.distanceDetail, W / 2, 324);
       // 軌跡マップ（緑の総時間欄と各駅の到着時刻リストの間）
       var mapY = headerH;
@@ -2110,7 +2109,7 @@
         g.fillText(row.name + "駅", 88, y + rowH / 2 + 1);
         g.textAlign = "right"; g.fillStyle = "#4F9D2F"; g.font = "700 19px sans-serif";
         g.fillText(row.label, W - 40, y + rowH / 2 - 12);
-        g.fillStyle = "#5B6B5E"; g.font = "15px sans-serif";
+        g.fillStyle = "#5B6B5E"; g.font = "500 15px sans-serif";
         g.fillText(row.sub, W - 40, y + rowH / 2 + 13);
         g.strokeStyle = "#D7E0D2";
         g.beginPath(); g.moveTo(0, y + rowH - 0.5); g.lineTo(W, y + rowH - 0.5); g.stroke();
@@ -2372,7 +2371,7 @@
     }
     if (session.status === "stopped") {
       var d3 = derived();
-      $("stoppedText").textContent = "最後の操作（アプリの起動・画面表示・ボタン操作）から12時間以上経過したため、歩いていないと判定して計測を停止しました。自動で再開はしません。" +
+      $("stoppedText").textContent = "最後の操作（アプリの起動・画面表示・ボタン操作）から24時間以上経過したため、歩いていないと判定して計測を停止しました。自動で再開はしません。" +
         (session.stoppedAt ? "（" + new Date(session.stoppedAt).toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) + " 時点で停止）" : "");
       $("stoppedElapsed").textContent = formatElapsed(session.finishedElapsedSec || 0);
       $("stoppedDistance").textContent = formatMeters(d3.totalDistanceMeters);
